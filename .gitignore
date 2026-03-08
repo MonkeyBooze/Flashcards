@@ -1,0 +1,4 @@
+.venv/
+_pychache__/
+db.sqlite3
+.env
