@@ -1,0 +1,31 @@
+{% extends "cards/base.html" %}
+{% block title %}{{ deck.name }}{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h1 class="mb-0">{{ deck.name }}</h1>
+    <a href="{% url 'cards:study' deck.pk %}" class="btn btn-primary">▶ Rozpocznij naukę</a>
+</div>
+
+{% if deck.description %}
+    <p class="text-muted mb-4">{{ deck.description }}</p>
+{% endif %}
+
+<h5 class="mb-3">Karty w talii ({{ cards|length }})</h5>
+
+{% if cards %}
+    <div class="list-group mb-4">
+        {% for card in cards %}
+            <div class="list-group-item">
+                <div class="fw-semibold">{{ card.question }}</div>
+                <div class="text-muted small mt-1">{{ card.answer }}</div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="text-muted">Ta talia nie ma jeszcze żadnych kart. Dodaj je w <a href="/admin/">panelu admina</a>.</p>
+{% endif %}
+
+<a href="{% url 'cards:deck_list' %}" class="btn btn-outline-secondary btn-sm">← Wróć do listy talii</a>
+
+{% endblock %}

@@ -1,12 +1,18 @@
 {% extends "cards/base.html" %}
 {% block title %}Nauka – {{ deck.name }}{% endblock %}
 {% block content %}
-<h2 class="mb-3">{{ deck.name }}</h2>
 
-<div class="progress mb-4">
-    <div class="progress-bar" style="width: {% widthratio done total 100 %}%">
-        {{ done }}/{{ total }}
-    </div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">{{ deck.name }}</h2>
+    <a href="{{ deck.get_absolute_url }}" class="btn btn-outline-secondary btn-sm">✕ Zakończ naukę</a>
+</div>
+
+<div class="d-flex justify-content-between text-muted small mb-1">
+    <span>Karta {{ card_number }} z {{ total }}</span>
+    <span>{{ done }}/{{ total }} ukończone</span>
+</div>
+<div class="progress mb-4" style="height: 8px;">
+    <div class="progress-bar" style="width: {% widthratio done total 100 %}%"></div>
 </div>
 
 <div class="flip-card mb-3" id="flashcard">
@@ -20,7 +26,7 @@
     </div>
 </div>
 
-<p class="text-muted mb-3">Kliknij kartę, żeby odsłonić odpowiedź</p>
+<p class="text-muted mb-3 small">Kliknij kartę, żeby odsłonić odpowiedź</p>
 
 <div class="answer-actions gap-2" id="actions">
     <form method="post" action="{% url 'cards:study_result' deck.pk %}">
@@ -40,6 +46,7 @@
     {% csrf_token %}
     <button class="btn btn-outline-danger btn-sm">Reset postępu</button>
 </form>
+
 {% endblock %}
 
 {% block extra_js %}

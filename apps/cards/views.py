@@ -1,12 +1,15 @@
 import random
+from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.generic import ListView, DetailView, TemplateView
 from django.views.decorators.http import require_POST
 from .models import Deck, Card
 
+
 def _session_key(deck_id):
     return f"deck{deck_id}_progress"
+
 
 def _init_session(request, deck):
     """Tasuje karty i zapisuje kolejkę w sesji."""
@@ -20,10 +23,12 @@ def _init_session(request, deck):
     }
     return request.session[key]
 
+
 class DeckListView(ListView):
     model = Deck
     template_name = "cards/deck_list.html"
     context_object_name = "decks"
+
 
 class DeckDetailView(DetailView):
     model = Deck
@@ -34,6 +39,7 @@ class DeckDetailView(DetailView):
         ctx = super().get_context_data(**kwargs)
         ctx['cards'] = self.object.cards.all()
         return ctx
+
 
 class StudyView(TemplateView):
     template_name = 'cards/study.html'
@@ -58,7 +64,9 @@ class StudyView(TemplateView):
             'card': card,
             'done': done,
             'total': total,
+            'card_number': done + 1,
         })
+
 
 @require_POST
 def study_result(request, pk):
@@ -85,21 +93,32 @@ def study_result(request, pk):
 
     return redirect(reverse('cards:study', kwargs={'pk': pk}))
 
+
 @require_POST
 def reset_progress(request, pk):
     get_object_or_404(Deck, pk=pk)
     key = _session_key(pk)
     if key in request.session:
         del request.session[key]
+    messages.success(request, "Postęp został zresetowany.")
     return redirect(reverse('cards:study', kwargs={'pk': pk}))
 
 
 def study_summary(request, pk):
     deck = get_object_or_404(Deck, pk=pk)
     key = _session_key(pk)
-    progress = request.session.get(key, {'known': [], 'repeat': []})
+    progress = request.session.get(key)
+
+    if not progress:
+        return redirect(reverse('cards:study', kwargs={'pk': pk}))
+
+    known_count = len(progress['known'])
+    repeat_count = len(progress['repeat'])
+    total = known_count + repeat_count
+
     return render(request, 'cards/summary.html', {
         'deck': deck,
-        'known_count': len(progress['known']),
-        'repeat_count': len(progress['repeat']),
+        'known_count': known_count,
+        'repeat_count': repeat_count,
+        'total': total,
     })
