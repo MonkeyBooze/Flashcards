@@ -1,0 +1,14 @@
+{% extends "cards/base.html" %}
+{% block title %}Podsumowanie{% endblock %}
+{% block content %}
+<h2>Koniec talii 🎉</h2>
+<p class="fs-5">✅ Umiem: <strong>{{ known_count }}</strong></p>
+<p class="fs-5">🔁 Do powtórki: <strong>{{ repeat_count }}</strong></p>
+<div class="d-flex gap-2 mt-4">
+    <form method="post" action="{% url 'cards:reset_progress' deck.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-primary">Zacznij od nowa</button>
+    </form>
+    <a href="{% url 'cards:deck_list' %}" class="btn btn-outline-secondary">Wróć do talii</a>
+</div>
+{% endblock %}

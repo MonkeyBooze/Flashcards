@@ -1,0 +1,46 @@
+.flip-card {
+    perspective: 1000px;
+    cursor: pointer;
+    min-height: 200px;
+}
+
+.flip-card-inner {
+    position: relative;
+    width: 100%;
+    min-height: 200px;
+    transition: transform 0.5s;
+    transform-style: preserve-3d;
+}
+
+.flip-card.flipped .flip-card-inner {
+    transform: rotateY(180deg);
+}
+
+.flip-card-front,
+.flip-card-back {
+    position: absolute;
+    width: 100%;
+    min-height: 200px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 0.5rem;
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.flip-card-front {
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+}
+
+.flip-card-back {
+    background: #d1ecf1;
+    border: 2px solid #bee5eb;
+    transform: rotateY(180deg);
+}
+
+#actions {
+    display: none;
+}

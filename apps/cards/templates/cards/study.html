@@ -1,0 +1,52 @@
+{% extends "cards/base.html" %}
+{% block title %}Nauka – {{ deck.name }}{% endblock %}
+{% block content %}
+<h2 class="mb-3">{{ deck.name }}</h2>
+
+<div class="progress mb-4">
+    <div class="progress-bar" style="width: {% widthratio done total 100 %}%">
+        {{ done }}/{{ total }}
+    </div>
+</div>
+
+<div class="flip-card mb-3" id="flashcard">
+    <div class="flip-card-inner">
+        <div class="flip-card-front">
+            <p class="fs-4">{{ card.question }}</p>
+        </div>
+        <div class="flip-card-back">
+            <p class="fs-4">{{ card.answer }}</p>
+        </div>
+    </div>
+</div>
+
+<p class="text-muted mb-3">Kliknij kartę, żeby odsłonić odpowiedź</p>
+
+<div class="answer-actions gap-2" id="actions">
+    <form method="post" action="{% url 'cards:study_result' deck.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="result" value="known">
+        <button class="btn btn-success">✓ Umiem</button>
+    </form>
+    <form method="post" action="{% url 'cards:study_result' deck.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="result" value="repeat">
+        <button class="btn btn-warning">↺ Powtórz</button>
+    </form>
+</div>
+
+<hr>
+<form method="post" action="{% url 'cards:reset_progress' deck.pk %}">
+    {% csrf_token %}
+    <button class="btn btn-outline-danger btn-sm">Reset postępu</button>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('flashcard').addEventListener('click', function () {
+        this.classList.toggle('flipped');
+        document.getElementById('actions').style.display = 'flex';
+    });
+</script>
+{% endblock %}
